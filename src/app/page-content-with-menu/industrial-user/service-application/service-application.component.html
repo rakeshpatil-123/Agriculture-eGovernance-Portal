@@ -70,6 +70,25 @@
       </ng-container>
     </ng-template>
 
+    <!-- Establishment Address: hardcoded, same for every service, always first -->
+    <div class="p-4">
+      <h5 class=" info-head">Establishment Address</h5>
+      <hr class="">
+      <div class="row">
+        <!-- no margin class: select's own label line already fills the 2vw gap inputs get from .mrg4 -->
+        <div class="mb-3" style="width: 50%">
+          <app-ilogi-select formControlName="est_district" fieldLabel="District" [mandatory]="true"
+            [selectOptions]="districts"
+            [enableSearch]="true" placeholder="Select..."></app-ilogi-select>
+        </div>
+        <div class="mb-3" style="width: 50%">
+          <app-ilogi-select formControlName="est_subdivision" fieldLabel="Subdivision" [mandatory]="true"
+            [selectOptions]="subdivisions"
+            [enableSearch]="true" placeholder="Select..."></app-ilogi-select>
+        </div>
+      </div>
+    </div>
+
     <!-- Regular grouped questions -->
     <div *ngFor="let group of regularGroupKeys" class="p-4">
       <h5 class=" info-head">{{ group }}</h5>

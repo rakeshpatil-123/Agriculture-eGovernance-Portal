@@ -146,6 +146,9 @@ export class ServiceApplicationComponent implements OnInit {
   successFullySubmitted: boolean = false;
   succesResponse!: succesRes;
   selectOptionsFormatted?: SelectOption[];
+  districts: SelectOption[] = [];
+  subdivisions: SelectOption[] = [];
+
   private static digitLengthValidator(min?: number, max?: number): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const value = control.value;
@@ -355,6 +358,7 @@ export class ServiceApplicationComponent implements OnInit {
     this.appId2 = appid2 ? Number(appid2) : null;
 
     if (this.serviceId) {
+      this.loadDistricts();
       this.loadServiceDetails();
     } else {
       this.apiService.openSnackBar('Invalid service ID.', 'error');
@@ -519,6 +523,29 @@ export class ServiceApplicationComponent implements OnInit {
     });
   }
 
+  loadDistricts(): void {
+    this.apiService.getByConditions({}, 'api/tripura/get-all-districts').subscribe({
+      next: (res: any) => {
+        this.districts = (res?.status === 1 && Array.isArray(res.districts) ? res.districts : [])
+          .map((d: any) => ({ id: String(d.district_code), name: d.district_name }));
+      },
+      error: () => this.apiService.openSnackBar('Failed to load districts', 'error'),
+    });
+  }
+
+  loadSubdivisions(districtCode: string, selected?: string): void {
+    this.apiService
+      .getByConditions({ district: districtCode }, 'api/tripura/get-sub-subdivisions')
+      .subscribe({
+        next: (res: any) => {
+          this.subdivisions = (res?.status === 1 && Array.isArray(res.subdivision) ? res.subdivision : [])
+            .map((s: any) => ({ id: String(s.sub_lgd_code), name: s.sub_division }));
+          if (selected) this.serviceForm.get('est_subdivision')?.setValue(selected);
+        },
+        error: () => this.apiService.openSnackBar('Failed to load subdivisions', 'error'),
+      });
+  }
+
   groupQuestions(): void {
     this.questions.sort(
       (a, b) => (a.display_order ?? 9999) - (b.display_order ?? 9999)
@@ -609,6 +636,14 @@ export class ServiceApplicationComponent implements OnInit {
         acc[section.sectionName] = section.formArray;
         return acc;
       }, {} as any),
+      est_district: ['', Validators.required],
+      est_subdivision: ['', Validators.required],
+    });
+
+    this.serviceForm.get('est_district')!.valueChanges.subscribe((code) => {
+      this.serviceForm.get('est_subdivision')!.setValue('');
+      this.subdivisions = [];
+      if (code) this.loadSubdivisions(code);
     });
 
     // this.serviceForm.valueChanges.subscribe(() => {
@@ -810,6 +845,9 @@ export class ServiceApplicationComponent implements OnInit {
       });
     });
 
+    if (this.serviceForm.get('est_district')?.invalid) errors.push('District is required');
+    if (this.serviceForm.get('est_subdivision')?.invalid) errors.push('Subdivision is required');
+
     return errors;
   }
   showSubmitConfirmation(): void {
@@ -914,6 +952,8 @@ export class ServiceApplicationComponent implements OnInit {
     if (actualAppId !== null) {
       formData.append('id', actualAppId.toString());
     }
+    formData.append('district_id', raw.est_district ?? '');
+    formData.append('subdivision_id', raw.est_subdivision ?? '');
 
     Object.keys(raw).forEach((key) => {
       if (this.sectionGroups.some((s) => s.sectionName === key)) return;
@@ -1036,6 +1076,19 @@ export class ServiceApplicationComponent implements OnInit {
 
 
   draft(): void {
+    // drafts skip question validation, but Establishment Address is always required
+    const district = this.serviceForm.get('est_district')!;
+    const subdivision = this.serviceForm.get('est_subdivision')!;
+    if (district.invalid || subdivision.invalid) {
+      district.markAsTouched();
+      subdivision.markAsTouched();
+      const errors: string[] = [];
+      if (district.invalid) errors.push('District is required');
+      if (subdivision.invalid) errors.push('Subdivision is required');
+      this.apiService.openSnackBar('Please fix the following:\n• ' + errors.join('\n• '), 'error');
+      return;
+    }
+
     const userId = this.apiService.getDecryptedUserId();
     if (!userId) {
       this.apiService.openSnackBar('User not authenticated.', 'error');
@@ -1094,6 +1147,13 @@ export class ServiceApplicationComponent implements OnInit {
           if (res?.status === 1 && res.application_data) {
             if (res.data?.extra_payment) {
               this.extraPayment = res.data.extra_payment;
+            }
+            const districtId = res.data?.district_id;
+            if (districtId) {
+              // emitEvent:false so the change handler doesn't clear the subdivision or load the list twice
+              this.serviceForm.get('est_district')?.setValue(String(districtId), { emitEvent: false });
+              const subId = res.data?.subdivision_id;
+              this.loadSubdivisions(String(districtId), subId ? String(subId) : undefined);
             }
             this.patchFormWithExistingData(this.toFormData(res.application_data));
           }

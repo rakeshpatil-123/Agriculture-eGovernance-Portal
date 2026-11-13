@@ -58,6 +58,8 @@ interface ApplicationDetail {
   GRN_number?: string | null;
   NOC_penalty_amount?: string | null;
   history_data?: HistoryData[];
+  district_name?: string | null;
+  subdivision_name?: string | null;
 }
 
 @Component({
