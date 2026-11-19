@@ -39,11 +39,11 @@ export class GenericService {
   //   static PRODUCTION_BACKEND_URL = 'https://tripuratourism.gov.in/onlineservices';
   // =======
   // Development / Staging and Production URLs
-  static DEV_BACKEND_URL = 'https://agrilicense.tripura.gov.in';
-  static QA_BACKEND_URL = 'https://agriculturebackend.tripura.cloud';
-  static UAT_BACKEND_URL = 'https://agrilicense.tripura.gov.in/';
-  static CERTIN_BACKEND_URL = 'https://agrilicense.tripura.gov.in/';
-  static PRODUCTION_BACKEND_URL = 'https://agrilicense.tripura.gov.in';
+  static DEV_BACKEND_URL = 'https://agrilicensebackend.tripura.cloud';
+  static QA_BACKEND_URL = 'https://agrilicensebackend.tripura.cloud';
+  static UAT_BACKEND_URL = 'https://agrilicensebackend.tripura.cloud/';
+  static CERTIN_BACKEND_URL = 'https://agrilicensebackend.tripura.cloud/';
+  static PRODUCTION_BACKEND_URL = 'https://agrilicensebackend.tripura.cloud';
   // static PRODUCTION_BACKEND_URL = 'https://agriculturebackend.tripura.cloud';
   // Development / Staging and Production URLs
   // static DEV_BACKEND_URL = 'http://agriculturebackend.tripura.cloud';
