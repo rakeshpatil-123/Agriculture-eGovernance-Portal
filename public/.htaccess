@@ -4,4 +4,6 @@
     Header always set X-Frame-Options "SAMEORIGIN"
     # HSTS (issue 7): browsers must use HTTPS only for this site, for 1 year
     Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    # X-XSS-Protection (issue 8):modern browsers ignore it,
+    Header always set X-XSS-Protection "1; mode=block"
 </IfModule>
