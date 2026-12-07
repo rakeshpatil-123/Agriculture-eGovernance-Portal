@@ -10,7 +10,7 @@
     Header always set X-Content-Type-Options "nosniff"
     # CSP (issue 11): browsers may only load scripts/styles/fonts/images/frames/API calls from these sources
     # the sha256 is Google Translate's own language-list frame script; if Google changes it, update this hash
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-R6kjt5FwTd5vAw94Q08NLDZsSaGTzg4NsdIfKtECSp0=' https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://www.gstatic.com https://translate.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://agrilicense.tripura.gov.in https://agriculturebackend.tripura.cloud https://translate.googleapis.com https://translate-pa.googleapis.com; frame-src 'self' blob: https://www.google.com https://translate.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-R6kjt5FwTd5vAw94Q08NLDZsSaGTzg4NsdIfKtECSp0=' https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://www.gstatic.com https://translate.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://agrilicensebackend.tripura.cloud https://agrilicense.tripura.gov.in https://agriculturebackend.tripura.cloud https://translate.googleapis.com https://translate-pa.googleapis.com; frame-src 'self' blob: https://www.google.com https://translate.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
     # The Angular service worker re-fetches the page's fonts/scripts; the page CSP already checked them, so its worker files get no CSP (else they would be blocked)
     <FilesMatch "^(ngsw-worker|safety-worker|worker-basic\.min)\.js$">
         Header always unset Content-Security-Policy
@@ -22,4 +22,8 @@
     # Disable OPTIONS (issue 10): a static site never needs it; the backend API still allows it for CORS
     RewriteCond %{REQUEST_METHOD} ^OPTIONS$
     RewriteRule ^ - [F]
+    # Angular routes (issue 12): any path that is not a real file or folder is answered with index.html, so links, refresh and bookmarks work
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.html [L]
 </IfModule>

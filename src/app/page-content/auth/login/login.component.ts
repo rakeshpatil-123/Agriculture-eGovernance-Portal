@@ -13,7 +13,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { IlogiInputComponent } from '../../../customInputComponents/ilogi-input/ilogi-input.component';
 import { GenericService } from '../../../_service/generic/generic.service';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { LoaderService } from '../../../_service/loader/loader.service';
 import { finalize } from 'rxjs';
@@ -28,6 +28,7 @@ import Swal from 'sweetalert2';
     ReactiveFormsModule,
     IlogiInputComponent,
     MatIconModule,
+    RouterLink,
   ],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
@@ -159,8 +160,7 @@ export class LoginComponent implements OnInit, OnDestroy {
                 { duration: 3000, horizontalPosition: 'center', verticalPosition: 'top' }
               );
               snackRef.onAction().subscribe(() => {
-                const forgotPasswordPath = this.getRedirectUrl('/page/forgot-password');
-                window.location.href = window.location.origin + forgotPasswordPath;
+                void this.router.navigate(['/page/forgot-password']);
               });
               return;
             }
@@ -245,18 +245,4 @@ resolvePath(path: string): string {
   return p;
 }
 
-
-  getRedirectUrl(path: string): string {
-    if (!path) return path;
-    if (/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(path)) {
-      return path;
-    }
-
-    const p = path.startsWith('/') ? path : '/' + path;
-
-    const baseEl = document.querySelector('base');
-    const baseHref = baseEl?.getAttribute('href')?.replace(/\/$/, '') || '';
-
-    return baseHref + p;
-  }
 }
