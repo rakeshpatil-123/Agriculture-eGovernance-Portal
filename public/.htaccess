@@ -1,7 +1,7 @@
 
 <IfModule mod_headers.c>
-    # Clickjacking protection (audit issue 6): only this site may show its pages inside a frame
+    # Clickjacking protection (issue 6): only this site may show its pages inside a frame
     Header always set X-Frame-Options "SAMEORIGIN"
-    # HSTS (audit issue 7): browsers must use HTTPS only for this site, for 1 year
+    # HSTS (issue 7): browsers must use HTTPS only for this site, for 1 year
     Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 </IfModule>
