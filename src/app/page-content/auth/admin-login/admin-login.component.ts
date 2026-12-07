@@ -14,7 +14,8 @@ import { CommonModule } from '@angular/common';
 export class AdminLoginComponent {
   adminLoginForm: FormGroup;
   loading = false;
-  captchaCode: string = '';
+  captchaId: string = '';
+  captchaImage: string = '';
   captchaError: string = '';
 
   constructor(private fb: FormBuilder, private genericService: GenericService) {
@@ -27,11 +28,17 @@ export class AdminLoginComponent {
     this.generateCaptcha();
   }
 
-  // Generate random 6-digit captcha
+  // CAPTCHA is made and checked on the server; each one works for a single login attempt
   generateCaptcha() {
-    this.captchaCode = Math.floor(100000 + Math.random() * 900000).toString();
     this.adminLoginForm.patchValue({ captchaInput: '' });
     this.captchaError = '';
+    this.genericService.getCaptcha().subscribe({
+      next: (res) => {
+        this.captchaId = res.captcha_id;
+        this.captchaImage = res.image;
+      },
+      error: () => (this.captchaError = 'Could not load captcha. Please click refresh.'),
+    });
   }
 
   onSubmit() {
@@ -43,18 +50,12 @@ export class AdminLoginComponent {
       return;
     }
 
-    // Check captcha validation
-    if (this.adminLoginForm.value.captchaInput !== this.captchaCode) {
-      this.captchaError = 'Invalid captcha';
-      this.genericService.openSnackBar('Captcha does not match!', 'Error');
-      this.generateCaptcha();
-      return;
-    }
-
     this.loading = true;
     const payload = {
       user_name: this.adminLoginForm.value.user_name,
       password: this.adminLoginForm.value.password,
+      captcha_id: this.captchaId,
+      captcha: this.adminLoginForm.value.captchaInput,
     };
 
     this.genericService.loginAdmin(payload).subscribe({

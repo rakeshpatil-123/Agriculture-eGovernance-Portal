@@ -110,10 +110,7 @@ export class GenericService {
     private cookieService: CookieService
   ) { }
 
-  loginUser(credentials: {
-    username: string;
-    password: string;
-  }): Observable<any> {
+  loginUser(credentials: { user_name: string; password: string; captcha_id: string; captcha: string }): Observable<any> {
     return this.http.post(`${this.baseUrl}/api/user/login`, credentials);
   }
 
@@ -139,6 +136,11 @@ export class GenericService {
 
   loginAdmin(adminData: any): Observable<any> {
     return this.http.post(`${this.baseUrl}/api/user/login`, adminData);
+  }
+
+  // CAPTCHA is made on the server; we only get the image and an id to send back with the login
+  getCaptcha(): Observable<{ captcha_id: string; image: string }> {
+    return this.http.get<{ captcha_id: string; image: string }>(`${this.baseUrl}/api/user/captcha`);
   }
 
   getSiteKey(): string {

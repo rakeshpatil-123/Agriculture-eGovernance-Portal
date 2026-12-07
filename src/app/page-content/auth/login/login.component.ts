@@ -1,11 +1,8 @@
 // login.component.ts
 import {
-  AfterViewInit,
   Component,
-  ElementRef,
   OnDestroy,
   OnInit,
-  ViewChild,
 } from '@angular/core';
 import {
   FormBuilder,
@@ -35,7 +32,7 @@ import Swal from 'sweetalert2';
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
 })
-export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
+export class LoginComponent implements OnInit, OnDestroy {
   loginForm: FormGroup;
   images: string[] = ['assets/images/Login_ Page_ Banner.png'];
   currentImageIndex = 0;
@@ -43,11 +40,8 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
   private intervalId: any;
   goToForgetPassword: boolean = false;
 
-  @ViewChild('captchaCanvas') captchaCanvas!: ElementRef<HTMLCanvasElement>;
-  captchaCode: string = '';
-  length: number = 6;
-  characters: string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  captchaValid: boolean = false;
+  captchaId: string = '';
+  captchaImage: string = '';
   basePath: string = '';
 
   constructor(
@@ -60,7 +54,7 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
     this.loginForm = this.fb.group({
       user_name: ['', Validators.required],
       password: ['', Validators.required],
-      captchaInput: [''],
+      captchaInput: ['', Validators.required],
     });
   }
 
@@ -73,11 +67,7 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
       img.src = src;
     });
     this.startCarousel();
-  }
-
-  ngAfterViewInit(): void {
-    // slight delay helps when canvas isn't immediately attached in some rendering flows
-    setTimeout(() => this.generateCaptcha(), 80);
+    this.reloadCaptcha();
   }
 
   ngOnDestroy(): void {
@@ -108,13 +98,13 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
         .replace(/'/g, '&#039;');
     };
 
-    if (!this.captchaValid) {
-      this.genericService.openSnackBar('Please enter the correct CAPTCHA!', 'Error');
-      return;
-    }
-
     if (this.loginForm.valid) {
-      const payload = this.loginForm.value;
+      const payload = {
+        user_name: this.loginForm.value.user_name,
+        password: this.loginForm.value.password,
+        captcha_id: this.captchaId,
+        captcha: this.loginForm.value.captchaInput,
+      };
       this.loaderService.showLoader();
 
       this.genericService
@@ -133,7 +123,7 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
             }
 
             // preserve your session-store behaviour
-            const missing = this.genericService.storeSessionData(response, payload.rememberMe || false);
+            const missing = this.genericService.storeSessionData(response, false);
 
             localStorage.setItem('userName', response.data.authorized_person_name || '');
             localStorage.setItem('userRole', response.data.user_type || '');
@@ -153,10 +143,9 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
             this.genericService.setLoginStatus(true);
 
             this.loginForm.reset();
-            this.captchaValid = false;
-            this.generateCaptcha();
           },
           error: (err) => {
+            this.reloadCaptcha(); // the server accepts each CAPTCHA once, so get a new one after any failure
             const isInvalidCredentials =
               !!err &&
               !!err.error &&
@@ -214,90 +203,15 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
     return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
   }
 
-  generateCaptcha(): void {
-    let code = '';
-    for (let i = 0; i < this.length; i++) {
-      const index = Math.floor(Math.random() * this.characters.length);
-      code += this.characters[index];
-    }
-    this.captchaCode = code;
-    this.drawCaptcha();
-    this.loginForm.get('captchaInput')?.reset();
-    this.captchaValid = false;
-  }
-
-  drawCaptcha(): void {
-    if (!this.captchaCanvas) return;
-    const canvas = this.captchaCanvas.nativeElement;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const width = canvas.width;
-    const height = canvas.height;
-
-    // background
-    ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = '#f7fafc';
-    ctx.fillRect(0, 0, width, height);
-
-    // noise lines
-    for (let i = 0; i < 6; i++) {
-      ctx.strokeStyle = this.randomColor();
-      ctx.beginPath();
-      ctx.moveTo(Math.random() * width, Math.random() * height);
-      ctx.lineTo(Math.random() * width, Math.random() * height);
-      ctx.lineWidth = 1 + Math.random() * 1.2;
-      ctx.stroke();
-    }
-
-    // text
-    for (let i = 0; i < this.captchaCode.length; i++) {
-      const fontSize = 20 + Math.floor(Math.random() * 10);
-      ctx.font = `${fontSize}px "Arial"`;
-      ctx.fillStyle = this.randomColor();
-      const x = 12 + i * 22 + Math.random() * 6;
-      const y = 26 + Math.random() * 16;
-      const angle = Math.random() * 0.6 - 0.3;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
-      ctx.fillText(this.captchaCode[i], 0, 0);
-      ctx.restore();
-    }
-
-    // dots
-    for (let i = 0; i < 40; i++) {
-      ctx.fillStyle = this.randomColor();
-      ctx.beginPath();
-      ctx.arc(Math.random() * width, Math.random() * height, 1.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  randomColor(): string {
-    const r = Math.floor(60 + Math.random() * 160);
-    const g = Math.floor(60 + Math.random() * 160);
-    const b = Math.floor(60 + Math.random() * 160);
-    return `rgb(${r},${g},${b})`;
-  }
-
   reloadCaptcha(): void {
-    this.generateCaptcha();
-  }
-
-  checkCaptcha(): void {
-    const input = (this.loginForm.get('captchaInput')?.value || '').toString().trim().toUpperCase();
-    if (input.length === this.length) {
-      if (input === this.captchaCode) {
-        this.captchaValid = true;
-        this.loginForm.get('captchaInput')?.setErrors(null);
-      } else {
-        this.captchaValid = false;
-        this.loginForm.get('captchaInput')?.setErrors({ invalidCaptcha: true });
-      }
-    } else {
-      this.loginForm.get('captchaInput')?.setErrors(null);
-    }
+    this.loginForm.get('captchaInput')?.reset();
+    this.genericService.getCaptcha().subscribe({
+      next: (res) => {
+        this.captchaId = res.captcha_id;
+        this.captchaImage = res.image;
+      },
+      error: () => this.genericService.openSnackBar('Could not load CAPTCHA. Please click refresh.', 'Error'),
+    });
   }
 
 private getBasePath(): string {
