@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <title>Agriculture eGovernance Portal</title>
     <base href="/" />
+    <!-- Clickjacking guard (audit issue 6): loads first (after <base> so the path works on every page) -->
+    <script src="frame-guard.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- <link rel="icon" href="assets\logo\National-Emblem" type="image/png" sizes="16x16"> -->
     <!-- <link rel="icon" href="assets\logo\National-Emblem.png" type="image/png" sizes="16x16"> -->

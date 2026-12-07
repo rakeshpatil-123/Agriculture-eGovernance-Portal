@@ -1,0 +1,4 @@
+# Clickjacking protection (audit issue 6): only this site may show its pages inside a frame
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
