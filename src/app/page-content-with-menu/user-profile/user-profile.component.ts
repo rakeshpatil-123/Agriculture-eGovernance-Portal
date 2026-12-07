@@ -417,7 +417,7 @@ export class UserProfileComponent implements OnInit {
     [
       Validators.required,
       Validators.minLength(6),
-      Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).+$/)
+      Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).+$/)
     ]
   ],
   confirmPassword: ['', [Validators.required]],

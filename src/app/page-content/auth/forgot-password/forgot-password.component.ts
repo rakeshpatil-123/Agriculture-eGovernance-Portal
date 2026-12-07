@@ -298,7 +298,7 @@ export class ForgotPasswordComponent
               Validators.required,
               Validators.minLength(6),
               Validators.pattern(
-                /^(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).+$/
+                /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).+$/
               ),
             ]);
           this.form
@@ -387,7 +387,7 @@ export class ForgotPasswordComponent
     if (npControl.hasError('minlength')) {
       msg = 'Password must be at least 6 characters long.';
     } else if (npControl.hasError('pattern')) {
-      msg = 'Password must contain uppercase, lowercase, and a special character.';
+      msg = 'Password must contain uppercase, lowercase, a number, and a special character.';
     }
     Swal.fire({ icon: 'warning', title: 'Invalid Password', text: msg });
     return;
