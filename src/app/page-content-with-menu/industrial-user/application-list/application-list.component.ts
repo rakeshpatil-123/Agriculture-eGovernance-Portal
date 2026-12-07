@@ -518,7 +518,7 @@ private formatDateForBackend(input: string): string {
       next: (res: any) => {
         if (res.status === 1 && res?.download_url) {
           const openPdf = res.download_url;
-          window.open(openPdf, '_blank');
+          this.apiService.openSecureFile(openPdf);
         } else {
           this.error =
             res?.message || 'PDF file not found for this application.';

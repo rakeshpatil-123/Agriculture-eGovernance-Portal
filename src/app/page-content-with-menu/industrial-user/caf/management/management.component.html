@@ -48,7 +48,7 @@
         <label for="ownerDetailsPhoto">Owner Photograph</label>
         <div class="d-flex align-items-center mb-1">
           <img *ngIf="ownerPhotoPreview || form.get('ownerDetailsPhoto')?.value"
-            [src]="ownerPhotoPreview || getImageUrl(form.get('ownerDetailsPhoto')?.value)" alt="Owner Photo"
+            [src]="ownerPhotoPreview || (form.get('ownerDetailsPhoto')?.value | secureFile | async)" alt="Owner Photo"
             class="rounded employer-photo" style="width: 100px; height: 128px; object-fit: cover;" />
 
           <!-- <img *ngIf="!form.get('ownerDetailsPhoto')?.value" src="assets/img/profile-picture.jpg" alt="Default Photo"
@@ -156,7 +156,7 @@
         <label for="managerDetailsPhoto">Manager Photograph</label>
         <div class="d-flex align-items-center mb-1">
           <img *ngIf="managerPhotoPreview || form.get('managerDetailsPhoto')?.value"
-            [src]="managerPhotoPreview || getImageUrl(form.get('managerDetailsPhoto')?.value)" alt="Manager Photo"
+            [src]="managerPhotoPreview || (form.get('managerDetailsPhoto')?.value | secureFile | async)" alt="Manager Photo"
             class="rounded employer-photo" style="width: 100px; height: 128px; object-fit: cover;" />
           <!-- <img *ngIf="!form.get('managerDetailsPhoto')?.value" src="assets/img/profile-picture.jpg" alt="Default Photo"
             class="rounded employer-photo" style="width: 100px; height: 128px; object-fit: cover;" /> -->

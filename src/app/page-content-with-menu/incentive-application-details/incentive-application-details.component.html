@@ -189,7 +189,7 @@
                 <div *ngFor="let f of item.files" class="file-card" [ngClass]="getFileType(f.mime)">
                   <ng-container [ngSwitch]="getFileType(f.mime)">
                     <div *ngSwitchCase="'image'" class="file-image">
-                      <img [src]="f.url" [alt]="f.name" />
+                      <img [src]="f.url | secureFile | async" [alt]="f.name" />
                       <div class="overlay">
                         <a [href]="f.url" target="_blank" rel="noopener">View Image</a>
                       </div>

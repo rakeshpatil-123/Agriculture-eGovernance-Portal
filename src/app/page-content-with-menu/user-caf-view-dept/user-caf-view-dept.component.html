@@ -242,12 +242,12 @@
               <div class="col-md-6">
                 <div *ngIf="managementDetails.management_details?.owner_details_photo" class="mb-3">
                   <strong>Owner Photo:</strong><br>
-                  <img [src]="managementDetails.management_details.owner_details_photo" alt="Owner Photo"
+                  <img [src]="managementDetails.management_details.owner_details_photo | secureFile | async" alt="Owner Photo"
                     class="img-fluid mt-2" style="max-height: 200px; object-fit: cover;">
                 </div>
                 <div *ngIf="managementDetails.management_details?.signature_authorization_of_owner" class="mb-3">
                   <strong>Owner Signature:</strong><br>
-                  <img [src]="managementDetails.management_details.signature_authorization_of_owner"
+                  <img [src]="managementDetails.management_details.signature_authorization_of_owner | secureFile | async"
                     alt="Owner Signature" class="img-fluid mt-2" style="max-height: 100px; object-fit: contain;">
                 </div>
               </div>
@@ -282,7 +282,7 @@
               <div class="col-md-6">
                 <div *ngIf="managementDetails.management_details?.manager_details_photo" class="mb-3">
                   <strong>Manager Photo:</strong><br>
-                  <img [src]="managementDetails.management_details.manager_details_photo" alt="Manager Photo"
+                  <img [src]="managementDetails.management_details.manager_details_photo | secureFile | async" alt="Manager Photo"
                     class="img-fluid mt-2" style="max-height: 200px; object-fit: cover;">
                 </div>
               </div>
@@ -299,12 +299,12 @@
             <div class="row">
               <div class="col-md-4" *ngIf="managementDetails.management_details?.factory_occupiers_signature">
                 <strong>Factory Occupier Signature:</strong><br>
-                <img [src]="managementDetails.management_details.factory_occupiers_signature" alt="Occupier Signature"
+                <img [src]="managementDetails.management_details.factory_occupiers_signature | secureFile | async" alt="Occupier Signature"
                   class="img-fluid mt-2" style="max-height: 100px; object-fit: contain;">
               </div>
               <div class="col-md-4" *ngIf="managementDetails.management_details?.factory_managers_signature">
                 <strong>Factory Manager Signature:</strong><br>
-                <img [src]="managementDetails.management_details.factory_managers_signature" alt="Manager Signature"
+                <img [src]="managementDetails.management_details.factory_managers_signature | secureFile | async" alt="Manager Signature"
                   class="img-fluid mt-2" style="max-height: 100px; object-fit: contain;">
               </div>
             </div>

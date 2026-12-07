@@ -1,5 +1,6 @@
 // management.component.ts
 import { Component, ChangeDetectorRef, OnDestroy, OnInit } from '@angular/core';
+import { SecureFilePipe } from '../../../../shared/pipes/secure-file.pipe';
 import { FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 // Import your custom components
@@ -14,7 +15,7 @@ import { GenericService } from '../../../../_service/generic/generic.service';
 @Component({
   selector: 'app-management',
   standalone: true,
-  imports: [
+  imports: [SecureFilePipe,
     CommonModule,
     ReactiveFormsModule,
     IlogiInputComponent,

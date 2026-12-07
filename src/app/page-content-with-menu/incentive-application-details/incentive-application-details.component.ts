@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { SecureFilePipe } from '../../shared/pipes/secure-file.pipe';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { GenericService } from '../../_service/generic/generic.service';
@@ -13,7 +14,7 @@ import Swal from 'sweetalert2';
 @Component({
   selector: 'app-incentive-application-details',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatIconModule, IlogiFileUploadComponent, IlogiInputComponent, ReactiveFormsModule],
+  imports: [SecureFilePipe, CommonModule, RouterModule, MatIconModule, IlogiFileUploadComponent, IlogiInputComponent, ReactiveFormsModule],
   templateUrl: './incentive-application-details.component.html',
   styleUrls: ['./incentive-application-details.component.scss'],
 })

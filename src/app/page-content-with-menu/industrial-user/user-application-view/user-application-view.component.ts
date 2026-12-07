@@ -277,7 +277,7 @@ getFileNameFromUrl(url: string | null | undefined): string {
 previewFile(url: string): void {
   const resolved = this.resolveFileUrl(url);
   if (resolved && resolved !== '—') {
-    window.open(resolved, '_blank');
+    this.apiService.openSecureFile(resolved);
   }
 }
 
@@ -323,7 +323,7 @@ openFile(url: string): void {
       next: (res: any) => {
         if (res?.download_url) {
           const openPdf = res.download_url;
-          window.open(openPdf, '_blank');
+          this.apiService.openSecureFile(openPdf);
         } else {
           Swal.fire({
             icon: 'error',

@@ -1,5 +1,6 @@
 // user-caf-view-dept.component.ts
 import { CommonModule } from '@angular/common';
+import { SecureFilePipe } from '../../shared/pipes/secure-file.pipe';
 import { Component, OnInit } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -18,7 +19,7 @@ type DataProperty =
 
 @Component({
   selector: 'app-user-caf-view-dept',
-  imports: [CommonModule, MatTabsModule, MatCardModule],
+  imports: [SecureFilePipe, CommonModule, MatTabsModule, MatCardModule],
   templateUrl: './user-caf-view-dept.component.html',
   styleUrl: './user-caf-view-dept.component.scss',
   standalone: true,

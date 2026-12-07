@@ -7,7 +7,9 @@ import {
   Output,
   ViewChild,
   forwardRef,
+  inject,
 } from '@angular/core';
+import { GenericService } from '../../_service/generic/generic.service';
 import {
   ReactiveFormsModule,
   ControlValueAccessor,
@@ -111,10 +113,13 @@ export class IlogiFileUploadComponent implements ControlValueAccessor {
   this.fileCleared.emit();
   this.onRemove.emit(this.name);
 }
+ private genericService = inject(GenericService);
+
  previewFile(): void {
-  const urlToOpen = this.localFileUrl || this.fileUrl;
-  if (urlToOpen) {
-    window.open(urlToOpen, '_blank');
+  if (this.localFileUrl) {
+    window.open(this.localFileUrl, '_blank');
+  } else {
+    this.genericService.openSecureFile(this.fileUrl);
   }
 }
 }

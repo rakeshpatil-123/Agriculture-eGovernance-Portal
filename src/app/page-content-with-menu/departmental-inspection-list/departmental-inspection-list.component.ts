@@ -287,7 +287,7 @@ export class DepartmentalInspectionListComponent implements OnInit, OnChanges {
       this.genericService.openSnackBar?.('No report uploaded for this inspection', 'error');
       return;
     }
-    window.open(row.report_file_url, '_blank');
+    this.genericService.openSecureFile(row.report_file_url);
   }
   openConfirmDateDialog(row: any): void {
     const dialogRef = this.dialog.open(ConfirmDateDialogCertificateComponent, {
