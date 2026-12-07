@@ -8,6 +8,8 @@
     Header always set X-XSS-Protection "1; mode=block"
     # X-Content-Type-Options (issue 9): browsers must trust the declared file type, never guess it
     Header always set X-Content-Type-Options "nosniff"
+    # CSP (issue 11): browsers may only load scripts/styles/fonts/images/frames/API calls from these sources
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://www.gstatic.com https://translate.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://agrilicense.tripura.gov.in https://agriculturebackend.tripura.cloud https://translate.googleapis.com https://translate-pa.googleapis.com; frame-src 'self' blob: https://www.google.com https://translate.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
 </IfModule>
 
 <IfModule mod_rewrite.c>
