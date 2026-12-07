@@ -9,3 +9,10 @@
     # X-Content-Type-Options (issue 9): browsers must trust the declared file type, never guess it
     Header always set X-Content-Type-Options "nosniff"
 </IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Disable OPTIONS (issue 10): a static site never needs it; the backend API still allows it for CORS
+    RewriteCond %{REQUEST_METHOD} ^OPTIONS$
+    RewriteRule ^ - [F]
+</IfModule>
