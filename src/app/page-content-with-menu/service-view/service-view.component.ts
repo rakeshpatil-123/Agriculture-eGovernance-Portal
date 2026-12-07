@@ -109,7 +109,7 @@ private lastPdfDefinition: any = null;
   openFile(url?: string): void {
     if (!url) return;
     try {
-      window.open(url, '_blank');
+      this.apiService.openSecureFile(url);
     } catch (e) {
       console.error('Failed to open file URL', e);
     }
@@ -743,7 +743,7 @@ updateApplicationStatus(applicationId: number, payload: any, displayAction: stri
       next: (res: any) => {
         if (res?.download_url) {
           const openPdf = res.download_url;
-          window.open(openPdf, '_blank');
+          this.apiService.openSecureFile(openPdf);
         } else {
           Swal.fire({
             icon: 'error',

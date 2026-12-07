@@ -433,9 +433,7 @@ export class AttachmentComponent implements OnInit {
   }
 
   previewFile(url: string): void {
-    if (url) {
-      window.open(url, '_blank');
-    }
+    this.apiService.openSecureFile(url);
   }
   getFileNameFromUrl(url: string | null): string {
     if (!url) return '';

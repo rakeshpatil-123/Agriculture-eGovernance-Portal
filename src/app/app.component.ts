@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
+  HostListener,
   OnDestroy,
   OnInit,
 } from '@angular/core';
@@ -355,6 +356,15 @@ export class AppComponent implements OnInit, OnDestroy {
   checkToken() {
     const token = localStorage.getItem('token');
     this.isLoggedIn = !!token;
+  }
+
+  // Applicant documents can't be opened directly anymore (403), so links to them go through one-time links
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const link = (event.target as HTMLElement | null)?.closest('a[href]') as HTMLAnchorElement | null;
+    if (!link || !this.genericService.isProtectedFile(link.href)) return;
+    event.preventDefault();
+    this.genericService.openSecureFile(link.href);
   }
 
   ngOnDestroy() {

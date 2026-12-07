@@ -7,7 +7,7 @@ import {
   HttpResponse,
 } from '@angular/common/http';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { catchError, Observable, Subject, throwError } from 'rxjs';
+import { catchError, firstValueFrom, Observable, Subject, throwError } from 'rxjs';
 import { Router, NavigationEnd } from '@angular/router';
 import { FormGroup, FormArray } from '@angular/forms';
 import { CookieService } from 'ngx-cookie-service';
@@ -2156,6 +2156,52 @@ export class GenericService {
       `${this.baseUrl}/api/department/inspection-date-update-by-inspector`,
       body,
       { headers: this.getHeaders() }
+    );
+  }
+
+  // Applicant documents (storage/uploads/{id}/, storage/appeals/{id}/) are only served to logged-in, allowed users
+  isProtectedFile(url: string | null | undefined): boolean {
+    return !!url && /(\/storage\/|^\/?(storage\/)?)(uploads|appeals(\/dept_file)?)\/\d+\//.test(url);
+  }
+
+  // Fetches a protected file with the user's login (backend checks login + permission on every request)
+  // and returns an in-memory blob: URL. Public files are returned unchanged.
+  async getSecureFileBlobUrl(url: string): Promise<string> {
+    if (!this.isProtectedFile(url)) return url;
+    try {
+      const blob = await firstValueFrom(
+        this.http.post(`${this.baseUrl}/api/files/view`, { url }, { headers: this.getHeaders(), responseType: 'blob' })
+      );
+      return URL.createObjectURL(blob);
+    } catch (err: any) {
+      // Not on our server (e.g. a third-party certificate URL): use it as before
+      if (err?.status === 404) return url;
+      throw err;
+    }
+  }
+
+  // Use instead of window.open(url, '_blank') for anything that may be an applicant document
+  openSecureFile(url: string | null | undefined): void {
+    if (!url) return;
+    if (!this.isProtectedFile(url)) {
+      window.open(url, '_blank');
+      return;
+    }
+    const tab = window.open('', '_blank'); // opened before the request so the popup blocker allows it
+    this.getSecureFileBlobUrl(url).then(
+      (fileUrl) => {
+        if (tab) tab.location.href = fileUrl;
+        else window.open(fileUrl, '_blank');
+      },
+      async (err) => {
+        tab?.close();
+        let message = 'Unable to open the document. Please try again.';
+        try {
+          // responseType is blob, so the backend's JSON error arrives as a Blob
+          message = JSON.parse(await err.error.text()).message || message;
+        } catch {}
+        this.openSnackBar(message, 'Error');
+      }
     );
   }
 }

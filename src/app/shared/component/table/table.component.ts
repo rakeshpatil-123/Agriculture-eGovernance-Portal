@@ -13,7 +13,9 @@ import {
   ViewContainerRef,
   ComponentFactoryResolver,
   Injector,
+  inject,
 } from '@angular/core';
+import { GenericService } from '../../../_service/generic/generic.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
@@ -450,9 +452,9 @@ getPageNumbers(): number[] {
           }
 
           return this.sanitizer.bypassSecurityTrustHtml(
-            `<button class="btn btn-success" onclick="window.open('${this.sanitizeUrl(
+            `<button class="btn btn-success" data-secure-file="${this.sanitizeUrl(
               value
-            )}', '_blank')" type="button">${buttonText}</button>`
+            )}" type="button">${buttonText}</button>`
           );
         }
         return this.sanitizer.bypassSecurityTrustHtml(
@@ -568,6 +570,17 @@ getPageNumbers(): number[] {
     }
 
     this.rowAction.emit({ action: actionIdentifier, row });
+  }
+
+  private genericService = inject(GenericService);
+
+  // File buttons/links are rendered via [innerHTML], so they can't use (click): open them through one-time links here
+  @HostListener('click', ['$event'])
+  onSecureFileClick(event: MouseEvent): void {
+    const el = (event.target as HTMLElement | null)?.closest('[data-secure-file]');
+    if (!el) return;
+    event.preventDefault();
+    this.genericService.openSecureFile(el.getAttribute('data-secure-file'));
   }
 
   sanitizeUrl(url: string): string {

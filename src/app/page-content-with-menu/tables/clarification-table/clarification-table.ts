@@ -1,4 +1,5 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, inject } from '@angular/core';
+import { GenericService } from '../../../_service/generic/generic.service';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormGroup, FormControl } from '@angular/forms';
 import * as XLSX from 'xlsx';
@@ -137,8 +138,10 @@ export class ClarificationTableComponent implements OnChanges {
     this.updateDisplayedData();
   }
 
+  private genericService = inject(GenericService);
+
   openFile(url: string): void {
-    if (url) window.open(url, '_blank');
+    this.genericService.openSecureFile(url);
   }
   trackById(index: number, item: any) {
     return item.applicationId;
