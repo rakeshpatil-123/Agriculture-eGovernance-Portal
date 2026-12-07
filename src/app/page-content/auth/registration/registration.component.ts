@@ -408,6 +408,15 @@ export class RegistrationComponent implements OnInit, OnChanges, OnDestroy {
       }, 0);
     }
   }
+  // Digits only for mobile/OTP (was an inline oninput attribute, which the CSP of audit issue 11 blocks)
+  onlyDigits(event: Event): void {
+    const t = event.target as HTMLInputElement;
+    if (/[^0-9]/.test(t.value)) {
+      t.value = t.value.replace(/[^0-9]/g, '');
+      t.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
+
   /**
    * Called whenever hierarchy_level changes.
    * Resets district_id, subdivision_id, ulb_id and ward_id controls in a way

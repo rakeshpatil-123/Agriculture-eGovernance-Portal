@@ -51,9 +51,9 @@
         font-size: 1rem;
         cursor: pointer;
         transition: all 0.25s ease;
-      " onmouseover="this.style.backgroundColor='#fee2e2'; this.style.transform='scale(1.05)'"
-                onmouseout="this.style.backgroundColor='#ffffff'; this.style.transform='scale(1)'"
-                onmousedown="this.style.transform='scale(0.97)'" onmouseup="this.style.transform='scale(1)'">
+      " #removeBtn (mouseover)="removeBtn.style.backgroundColor='#fee2e2'; removeBtn.style.transform='scale(1.05)'"
+                (mouseout)="removeBtn.style.backgroundColor='#ffffff'; removeBtn.style.transform='scale(1)'"
+                (mousedown)="removeBtn.style.transform='scale(0.97)'" (mouseup)="removeBtn.style.transform='scale(1)'">
                 ✕
               </button>
             </div>
