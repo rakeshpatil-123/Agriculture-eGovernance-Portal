@@ -35,7 +35,7 @@ interface PdfFileDoc {
 interface StatusActionModal {
   visible: boolean;
   applicationId: number;
-  action: 'approved' | 'send_back' | 'rejected' | 'raise_extra_payment';
+  action: 'approved' | 'send_back' | 'rejected' | 'raise_extra_payment' | 'inspect';
   title: string;
 }
 
@@ -206,7 +206,7 @@ private lastPdfDefinition: any = null;
     if (!obj.hasOwnProperty(key)) continue;
 
     // Skip workflow, application_data, applied_fee, approved_fee
-    if (['workflow', 'application_data', 'applied_fee', 'approved_fee', 'service_id', 'id', 'just_before_final_step', 'history_data', 'is_finally_approved', 'application_id', 'is_certificate_generated', 'application_data_structured', 'payment_details', 'is_eligible_for_certificate_action', 'created_at', 'updated_at', 'license_details', 'land_allotment_details', 'renewal', 'previous_application_id', ].includes(key)) {
+    if (['workflow', 'application_data', 'applied_fee', 'approved_fee', 'service_id', 'id', 'just_before_final_step', 'history_data', 'is_finally_approved', 'application_id', 'is_certificate_generated', 'application_data_structured', 'payment_details', 'is_eligible_for_certificate_action', 'created_at', 'updated_at', 'license_details', 'land_allotment_details', 'renewal', 'previous_application_id', 'current_step', 'inspection_required', ].includes(key)) {
       continue;
     }
 
@@ -366,6 +366,7 @@ qaData.push({
       ];
 
       const hasPendingSteps = data.workflow.some((step: any) => step.status === 'pending');
+      const needsInspection = data.current_step === 1 && data.inspection_required === true;
       if (hasPendingSteps) {
         this.workflowColumns.push({
           key: 'actions',
@@ -374,11 +375,13 @@ qaData.push({
           width: '200px',
           actions: [
             {
-              label: (this.justBeforeApproval === true) ? 'Final Approve' : 'Approve/Forward',
+              label: needsInspection ? 'Inspect' : (this.justBeforeApproval === true) ? 'Final Approve' : 'Approve/Forward',
               color: 'success',
               visible: (row: any) => row.status === 'pending',
               onClick: (row: any) => {
-                this.openStatusModal('approved', 'Approve Step');
+                needsInspection
+                  ? this.openStatusModal('inspect', 'Inspection Step')
+                  : this.openStatusModal('approved', 'Approve Step');
               },
             },
             {
@@ -414,6 +417,10 @@ qaData.push({
     }
   }
 
+  onInspectSubmit(remarks: string, attachment: File | null): void {
+    // TODO: API / redirect to be provided
+  }
+
   toggleInfo(index: number): void {
     this.expandedInfoIndex = this.expandedInfoIndex === index ? null : index;
   }
@@ -447,7 +454,7 @@ qaData.push({
   }
 
   openStatusModal(
-    action: 'approved' | 'send_back' | 'rejected' | 'raise_extra_payment',
+    action: StatusActionModal['action'],
     title: string
   ): void {
     this.statusModal.visible = true;
@@ -683,6 +690,12 @@ onSubmitStatus(): void {
 
   const { remarks, extraAmount, attachment } = this.remarkForm.value;
   const { applicationId, action } = this.statusModal;
+
+  if (action === 'inspect') {
+    this.onInspectSubmit(remarks, attachment);
+    this.closeModal();
+    return;
+  }
 
   const statusValue = action === 'raise_extra_payment' ? 'extra_payment' : action;
   const displayAction = statusValue.replace('_', ' ').toUpperCase();

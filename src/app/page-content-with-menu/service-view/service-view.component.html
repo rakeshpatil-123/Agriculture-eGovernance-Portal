@@ -210,7 +210,8 @@
         <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
 
         <button type="submit" class="btn btn-primary" [disabled]="remarkForm.invalid">
-          {{ statusModal.action === 'approved' ? (justBeforeApproval ? 'Final Approve' : 'Approve/Forward') :
+          {{ statusModal.action === 'inspect' ? 'Inspect' :
+          statusModal.action === 'approved' ? (justBeforeApproval ? 'Final Approve' : 'Approve/Forward') :
           statusModal.action === 'raise_extra_payment' ? 'Raise Extra Payment' : statusModal.action === 'send_back' ?
           'Send Back' : 'Reject'}}
         </button>
