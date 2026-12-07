@@ -6,4 +6,6 @@
     Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
     # X-XSS-Protection (issue 8):modern browsers ignore it,
     Header always set X-XSS-Protection "1; mode=block"
+    # X-Content-Type-Options (issue 9): browsers must trust the declared file type, never guess it
+    Header always set X-Content-Type-Options "nosniff"
 </IfModule>
