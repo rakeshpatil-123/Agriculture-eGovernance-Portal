@@ -25,7 +25,7 @@
 
       <!-- Captcha -->
       <div class="captcha-box">
-        <span class="captcha-code">{{ captchaCode }}</span>
+        <img *ngIf="captchaImage" [src]="captchaImage" width="160" height="56" alt="Captcha image" />
         <button type="button" class="refresh-btn" (click)="generateCaptcha()">↻</button>
       </div>
 

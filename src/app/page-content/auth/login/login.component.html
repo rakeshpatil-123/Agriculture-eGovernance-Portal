@@ -53,8 +53,8 @@
 
           <div class="captcha-group">
             <div class="captcha-left">
-              <canvas #captchaCanvas width="160" height="56" (click)="reloadCaptcha()" class="captcha-canvas"
-                title="Click to refresh CAPTCHA" aria-label="CAPTCHA image"></canvas>
+              <img *ngIf="captchaImage" [src]="captchaImage" width="160" height="56" (click)="reloadCaptcha()" class="captcha-canvas"
+                title="Click to refresh CAPTCHA" alt="CAPTCHA image" />
             </div>
 
             <div class="captcha-actions">
@@ -75,15 +75,11 @@
               [mandatory]="true"
               formControlName="captchaInput"
               type="text"
-              placeholder="Enter the characters you see above"
-              (input)="checkCaptcha()">
+              placeholder="Enter the characters you see above">
             </app-ilogi-input>
-            <small class="error-text" *ngIf="loginForm.get('captchaInput')?.hasError('invalidCaptcha')">
-              Invalid CAPTCHA entered. Please try again.
-            </small>
           </div>
 
-          <button type="submit" class="btn-submit" [disabled]="!loginForm.valid || !captchaValid" aria-label="Login">
+          <button type="submit" class="btn-submit" [disabled]="!loginForm.valid" aria-label="Login">
             <span class="btn-text">Login</span>
             <svg class="btn-arrow" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
               <path fill="currentColor" d="M12 4l1.41 1.41L8.83 10H20v2H8.83l4.58 4.59L12 18l-7-7z"/>
