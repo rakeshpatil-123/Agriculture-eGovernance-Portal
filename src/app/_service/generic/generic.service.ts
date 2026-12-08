@@ -40,6 +40,7 @@ export class GenericService {
   // =======
   // Development / Staging and Production URLs
   static DEV_BACKEND_URL = 'http://127.0.0.1:8000';
+  // static DEV_BACKEND_URL = 'https://agrilicensebackend.tripura.cloud';
   // static DEV_BACKEND_URL = 'https://agrilicense.tripura.gov.in';
   static QA_BACKEND_URL = 'https://agriculturebackend.tripura.cloud';
   static UAT_BACKEND_URL = 'https://agrilicense.tripura.gov.in/';
